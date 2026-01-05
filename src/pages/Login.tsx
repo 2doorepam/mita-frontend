@@ -1,26 +1,28 @@
 import { useState, FormEvent } from 'react'
+import { useNavigate, Link } from 'react-router-dom'
 import { useBackend } from '../context/BackendContext'
-import { createApiClient, login, LoginResponse } from '../api/client'
+import { useAuth } from '../context/AuthContext'
+import { createApiClient, login } from '../api/client'
 
 function Login() {
   const { backend, config } = useBackend()
+  const { login: authLogin } = useAuth()
+  const navigate = useNavigate()
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [response, setResponse] = useState<LoginResponse | null>(null)
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
     setLoading(true)
     setError(null)
-    setResponse(null)
 
     try {
       const client = createApiClient(config.baseUrl)
       const result = await login(client, { username, password })
-      setResponse(result)
-      localStorage.setItem('token', result.token)
+      authLogin(result.user, result.token)
+      navigate(`/${backend}/dashboard`)
     } catch (err: unknown) {
       if (err instanceof Error) {
         setError(err.message)
@@ -122,26 +124,15 @@ function Login() {
           </div>
         )}
 
-        {response && (
-          <div style={{
-            marginTop: '1rem',
-            padding: '1rem',
-            backgroundColor: '#e8f5e9',
-            borderRadius: '4px'
-          }}>
-            <strong>Login Successful!</strong>
-            <pre style={{
-              marginTop: '0.5rem',
-              fontSize: '0.8rem',
-              overflow: 'auto',
-              backgroundColor: '#f5f5f5',
-              padding: '0.5rem',
-              borderRadius: '4px'
-            }}>
-              {JSON.stringify(response, null, 2)}
-            </pre>
-          </div>
-        )}
+        <p style={{ marginTop: '1rem', textAlign: 'center', color: '#666' }}>
+          Don't have an account?{' '}
+          <Link 
+            to={`/${backend}/register`}
+            style={{ color: '#1976d2', textDecoration: 'none' }}
+          >
+            Register here
+          </Link>
+        </p>
       </div>
     </div>
   )

@@ -44,11 +44,29 @@ export interface ErrorResponse {
   }
 }
 
+export interface RegisterRequest {
+  username: string
+  password: string
+}
+
+export interface RegisterResponse {
+  user: User
+  message: string
+}
+
 // API functions
 export async function login(
   client: ReturnType<typeof createApiClient>,
   credentials: LoginRequest
 ): Promise<LoginResponse> {
   const response = await client.post<LoginResponse>('/auth/login', credentials)
+  return response.data
+}
+
+export async function register(
+  client: ReturnType<typeof createApiClient>,
+  data: RegisterRequest
+): Promise<RegisterResponse> {
+  const response = await client.post<RegisterResponse>('/auth/register', data)
   return response.data
 }
